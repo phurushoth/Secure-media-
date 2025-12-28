@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int                 @id @default(autoincrement())
+  username        String              @unique
+  email           String?             @unique
+  emailVerified   Boolean             @default(false)
+  passwordHash    String
+  filePinHash     String?
+  encryptionSalt  String
+  masterKeyCiphertext String
+  masterKeyIv         String
+  masterKeyAuthTag    String
+  recoverySalt        String
+  recoveryKeyCiphertext String
+  recoveryKeyIv         String
+  recoveryKeyAuthTag    String
+  failedLoginAttempts Int              @default(0)
+  lastFailedLogin      DateTime?
+  themePreference       String          @default("dark")
+  galleryViewEnabled    Boolean         @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  securityAnswers SecurityQuestion[]
+  photos          Photo[]
+  deletedFiles    DeletedFile[]
+}
+
+model SecurityQuestion {
+  id          Int      @id @default(autoincrement())
+  question    String
+  answerHash  String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  createdAt   DateTime @default(now())
+}
+
+model Photo {
+  id            String   @id
+  originalName  String
+  mimeType      String
+  size          Int
+  storagePath   String
+  iv            String
+  authTag       String
+  tags          String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int
+}
+
+model DeletedFile {
+  id            String   @id
+  originalName  String
+  mimeType      String
+  size          Int
+  storagePath   String
+  iv            String
+  authTag       String
+  deletedAt     DateTime @default(now())
+  expiresAt     DateTime
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int
+}
